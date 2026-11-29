@@ -1,5 +1,7 @@
 # Java Real-Time Object Detection
 
+![build](https://github.com/imnotstrad/realtime-object-detection-java/actions/workflows/build.yml/badge.svg)
+
 A small desktop MVP that detects objects in a **live webcam feed** or an **image file** using a local ONNX model. No Python, no cloud, no API keys.
 
 ![Demo](docs/demo.jpg)
