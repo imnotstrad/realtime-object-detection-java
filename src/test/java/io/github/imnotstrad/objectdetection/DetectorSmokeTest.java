@@ -33,13 +33,13 @@ class DetectorSmokeTest {
                 .modelId("dfine-nano")
                 .modelSource(new LocalModelSource(modelRoot))
                 .labels(Labels.fromFile(labelsFile))
-                .confidenceThreshold(0.3f)
+                .confidenceThreshold(0.5f)
                 .build()) {
 
-            List<Detection> detections = detector.detect(sample, 0.3f, 0f);
+            List<Detection> detections = detector.detect(sample, 0.5f, 0f);
 
             assertFalse(detections.isEmpty(), "Expected at least one object in the sample image");
-            assertTrue(detections.stream().allMatch(d -> d.confidence() > 0.3f));
+            assertTrue(detections.stream().allMatch(d -> d.confidence() > 0.5f));
 
             BufferedImage annotated = DetectionOverlay.draw(ImageIO.read(sample.toFile()), detections);
             Files.createDirectories(Path.of("target"));

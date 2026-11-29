@@ -8,8 +8,10 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Draws detection boxes and labels on a copy of the frame. */
@@ -29,8 +31,9 @@ public final class DetectionOverlay {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
 
+            List<Rectangle> usedLabels = new ArrayList<>();
             for (Detection detection : detections) {
-                drawDetection(g, detection, output.getWidth(), output.getHeight());
+                drawDetection(g, detection, output.getWidth(), output.getHeight(), usedLabels);
             }
         } finally {
             g.dispose();
@@ -38,7 +41,8 @@ public final class DetectionOverlay {
         return output;
     }
 
-    private static void drawDetection(Graphics2D g, Detection detection, int imageWidth, int imageHeight) {
+    private static void drawDetection(Graphics2D g, Detection detection, int imageWidth, int imageHeight,
+                                      List<Rectangle> usedLabels) {
         BoundingBox box = detection.box();
         int x = clamp(Math.round(box.x1()), 0, imageWidth - 1);
         int y = clamp(Math.round(box.y1()), 0, imageHeight - 1);
@@ -56,10 +60,29 @@ public final class DetectionOverlay {
         int labelHeight = metrics.getHeight() + 2;
         int labelY = y >= labelHeight ? y - labelHeight : y;
 
+        Rectangle labelBounds = new Rectangle(x, labelY, labelWidth, labelHeight);
+        for (int attempt = 0; attempt < 20 && overlapsAny(labelBounds, usedLabels); attempt++) {
+            labelBounds.y += labelHeight + 2;
+            if (labelBounds.y + labelHeight > imageHeight) {
+                labelBounds.y = Math.max(0, y);
+                break;
+            }
+        }
+        usedLabels.add(labelBounds);
+
         g.setColor(LABEL_BACKGROUND);
-        g.fillRect(x, labelY, labelWidth, labelHeight);
+        g.fillRect(labelBounds.x, labelBounds.y, labelBounds.width, labelBounds.height);
         g.setColor(Color.WHITE);
-        g.drawString(label, x + 4, labelY + metrics.getAscent() + 1);
+        g.drawString(label, labelBounds.x + 4, labelBounds.y + metrics.getAscent() + 1);
+    }
+
+    private static boolean overlapsAny(Rectangle bounds, List<Rectangle> usedLabels) {
+        for (Rectangle used : usedLabels) {
+            if (bounds.intersects(used)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int clamp(int value, int min, int max) {
