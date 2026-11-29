@@ -44,6 +44,7 @@ public final class DetectorApp extends JFrame {
     private static final int CAMERA_INDEX = 0;
 
     private final ObjectDetector detector;
+    private final ProductMatcher products;
     private final JLabel canvas = new JLabel("Loading model...", SwingConstants.CENTER);
     private final JLabel status = new JLabel(" Starting...");
     private final JButton cameraButton = new JButton("Start camera");
@@ -61,6 +62,7 @@ public final class DetectorApp extends JFrame {
     public DetectorApp() {
         super("Java Real-Time Object Detection");
         detector = createDetector();
+        products = ProductMatcher.load(Path.of("refs"));
         buildUi();
 
         Timer painter = new Timer(33, event -> {
@@ -170,7 +172,8 @@ public final class DetectorApp extends JFrame {
                             continue;
                         }
 
-                        List<Detection> detections = detector.detect(image, CONFIDENCE, 0f);
+                        List<Detection> detections = products.relabel(
+                                image, detector.detect(image, CONFIDENCE, 0f));
                         BufferedImage annotated = DetectionOverlay.draw(image, detections);
                         errors = 0;
                         frames++;
@@ -240,7 +243,8 @@ public final class DetectorApp extends JFrame {
                     throw new IllegalArgumentException("Unsupported image format");
                 }
 
-                List<Detection> detections = detector.detect(image, CONFIDENCE, 0f);
+                List<Detection> detections = products.relabel(
+                        image, detector.detect(image, CONFIDENCE, 0f));
                 BufferedImage annotated = DetectionOverlay.draw(image, detections);
                 latest.set(new RenderedFrame(annotated,
                         String.format("%s  •  %d objects", file.getName(), detections.size())));
@@ -281,6 +285,7 @@ public final class DetectorApp extends JFrame {
         if (camera != null) {
             camera.close();
         }
+        products.close();
         detector.close();
         dispose();
     }

@@ -5,3 +5,5 @@ target/
 .operator/
 .operator-shared/
 *.log
+refs/*
+!refs/README.md
