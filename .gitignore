@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+.opencode/
+.operator/
+.operator-shared/
+*.log
