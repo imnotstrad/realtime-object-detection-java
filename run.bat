@@ -12,9 +12,17 @@ if not exist "target\object-detection.jar" (
     )
 )
 
-if defined JAVA_HOME (
-    set "JAVA=%JAVA_HOME%\bin\java.exe"
-) else (
+set "JAVA=java"
+if defined JAVA_HOME set "JAVA=%JAVA_HOME%\bin\java.exe"
+
+if not exist "%JAVA%" (
+    where java >nul 2>nul
+    if errorlevel 1 (
+        echo Java was not found.
+        echo Install JDK 17 or newer, or set JAVA_HOME.
+        pause
+        exit /b 1
+    )
     set "JAVA=java"
 )
 
