@@ -35,9 +35,13 @@ final class Webcam implements AutoCloseable {
         return toBufferedImage(frame);
     }
 
-    private static BufferedImage toBufferedImage(Mat mat) {
+    static BufferedImage toBufferedImage(Mat mat) {
         if (mat.channels() == 4) {
             Imgproc.cvtColor(mat, mat, Imgproc.COLOR_BGRA2BGR);
+        }
+        if (mat.channels() == 3) {
+            // setDataElements wants band order R,G,B, but OpenCV hands us BGR.
+            Imgproc.cvtColor(mat, mat, Imgproc.COLOR_BGR2RGB);
         }
 
         int channels = mat.channels();
