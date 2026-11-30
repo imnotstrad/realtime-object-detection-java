@@ -45,8 +45,8 @@ public final class DetectorApp extends JFrame {
 
     private final ObjectDetector detector;
     private final ProductMatcher products;
-    private final JLabel canvas = new JLabel("Loading model...", SwingConstants.CENTER);
-    private final JLabel status = new JLabel(" Starting...");
+    private final JLabel canvas = new JLabel("Ready. Start the camera or open an image.", SwingConstants.CENTER);
+    private final JLabel status = new JLabel(" Ready");
     private final JButton cameraButton = new JButton("Start camera");
     private final JButton stopButton = new JButton("Stop camera");
     private final JButton imageButton = new JButton("Open image");
@@ -57,6 +57,7 @@ public final class DetectorApp extends JFrame {
     });
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicReference<RenderedFrame> latest = new AtomicReference<>();
+    private final Timer painter;
     private volatile Webcam webcam;
 
     public DetectorApp() {
@@ -65,7 +66,7 @@ public final class DetectorApp extends JFrame {
         products = ProductMatcher.load(Path.of("refs"));
         buildUi();
 
-        Timer painter = new Timer(33, event -> {
+        painter = new Timer(33, event -> {
             RenderedFrame frame = latest.getAndSet(null);
             if (frame != null) {
                 showFrame(frame.image());
@@ -273,6 +274,9 @@ public final class DetectorApp extends JFrame {
     }
 
     private void shutdown() {
+        // The painter timer keeps posting events; without stopping it the AWT
+        // event queue never drains and the JVM stays alive after the window closes.
+        painter.stop();
         running.set(false);
         worker.shutdownNow();
         try {

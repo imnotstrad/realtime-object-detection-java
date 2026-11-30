@@ -18,7 +18,21 @@ A small desktop MVP that detects objects in a **live webcam feed** or an **image
 
 Requirements: **JDK 17 or newer**. Maven is not required; the project includes the Maven wrapper.
 
-**Windows**
+### One click (Windows)
+
+Double-click **`Launch Object Detection.exe`**.
+
+It finds a JDK 17+, builds `target/object-detection.jar` on first run (a small progress window is shown while dependencies download), then opens the app with no console window. If Java or the model is missing, it shows a short error dialog instead of failing silently.
+
+The launcher lives in `launcher/` (`Launch.cs`, icon and manifest). Rebuild it after editing with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File launcher\build-launcher.ps1
+```
+
+Pass `--rebuild` from a terminal to force a fresh Maven build before launching.
+
+**Windows (terminal)**
 
 ```bat
 run.bat
@@ -56,6 +70,7 @@ If the webcam is busy or missing, the app stays open and tells you to use **Open
 
 - **D-FINE nano**, COCO 80 classes, ~15 MB, Apache-2.0 weights.
 - Input: 640×640, CPU inference.
+- ONNX Runtime is pinned to 1.20.0 in `pom.xml`; 1.21+ native DLLs fail to initialize on some Windows/JDK 17 setups (`UnsatisfiedLinkError: DLL initialization routine failed`).
 - Model file: `models/dfine-nano/model.onnx`
 - Labels: `models/dfine-nano/labels.txt`
 
@@ -83,6 +98,7 @@ src/test/java/.../DetectorSmokeTest.java
 src/test/java/.../ProductMatcherTest.java
 src/test/java/.../WebcamTest.java
 models/dfine-nano/                       Local ONNX model and COCO labels
+launcher/                                Source, icon and build script for the one-click .exe
 refs/                                    Local reference photos (gitignored)
 samples/street.jpg                       Smoke-test image
 docs/demo.jpg                            Annotated example output
